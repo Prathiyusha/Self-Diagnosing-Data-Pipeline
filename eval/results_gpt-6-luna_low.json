@@ -1,0 +1,655 @@
+[
+  {
+    "failure": "renamed_column",
+    "day": "2024-01-05",
+    "column": "fare_amount",
+    "fraction": null,
+    "injected": "2024-01-05: renamed column fare_amount to fare_amt",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "renamed_column",
+      "summary": "Ingest failed because the file names the fare column `fare_amt`, while `raw_trips` expects `fare_amount`. The input file is present, so this is a column-name mismatch rather than a missing-file issue.",
+      "evidence": [
+        "Ingest log reports `raw_trips` has no column `fare_amt` and suggests `fare_amount`.",
+        "Input file exists with 103,178 rows and contains `fare_amt` (DOUBLE), not `fare_amount`."
+      ],
+      "affected_column": "fare_amt",
+      "affected_day": "2024-01-05",
+      "suggested_fix": "Rename `fare_amt` to `fare_amount` in the input/schema mapping or update the ingest mapping to use the actual source column.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.00039840000000000003
+    },
+    "status": "ok",
+    "seconds": 9.4,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "renamed_column",
+    "day": "2024-01-12",
+    "column": "total_amount",
+    "fraction": null,
+    "injected": "2024-01-12: renamed column total_amount to total_charge",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "renamed_column",
+      "summary": "Ingest failed because the input file provides `total_charge`, but `raw_trips` expects `total_amount`. The file arrived with 103,655 rows, so this is a column-name mismatch, not a missing or small file.",
+      "evidence": [
+        "Ingest log: raw_trips has no column named `total_charge`; DuckDB suggests `total_amount`.",
+        "Input file has 103,655 rows and contains `total_charge` (DOUBLE), not `total_amount`."
+      ],
+      "affected_column": "total_charge",
+      "affected_day": "2024-01-12",
+      "suggested_fix": "Align the source schema and ingestion mapping: rename `total_charge` to `total_amount` in the input, or update ingestion to map `total_charge` to raw_trips.total_amount.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.00040490000000000003
+    },
+    "status": "ok",
+    "seconds": 8.0,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "renamed_column",
+    "day": "2024-01-18",
+    "column": "trip_distance",
+    "fraction": null,
+    "injected": "2024-01-18: renamed column trip_distance to distance_miles",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "renamed_column",
+      "summary": "Ingest failed because the input has `distance_miles`, but `raw_trips` expects `trip_distance`. This is a column-name mismatch, not an absent file or a row-count issue.",
+      "evidence": [
+        "Ingest log: raw_trips does not have column `distance_miles`; DuckDB suggested `trip_distance`.",
+        "Input file exists with 110,358 rows and includes `distance_miles` (DOUBLE)."
+      ],
+      "affected_column": "distance_miles",
+      "affected_day": "2024-01-18",
+      "suggested_fix": "Update the ingest mapping to map input `distance_miles` to `raw_trips.trip_distance`, or align the input schema to the expected column name.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0003972
+    },
+    "status": "ok",
+    "seconds": 9.7,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "renamed_column",
+    "day": "2024-01-27",
+    "column": "passenger_count",
+    "fraction": null,
+    "injected": "2024-01-27: renamed column passenger_count to num_passengers",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "renamed_column",
+      "summary": "Ingest failed because it expects `num_passengers` in `raw_trips`, but the table has `passenger_count`. The input file also uses `num_passengers`, indicating a schema-name mismatch between the incoming file and the warehouse table.",
+      "evidence": [
+        "Ingest log reports raw_trips has no column named `num_passengers` and suggests `passenger_count`.",
+        "The input file exists with 110,515 rows and contains `num_passengers` (BIGINT)."
+      ],
+      "affected_column": "num_passengers",
+      "affected_day": "2024-01-27",
+      "suggested_fix": "Align the ingest mapping and raw_trips schema: either map input `num_passengers` to `passenger_count` or update the table/schema expectation consistently.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0004039
+    },
+    "status": "ok",
+    "seconds": 8.0,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "null_spike",
+    "day": "2024-01-08",
+    "column": "fare_amount",
+    "fraction": 0.2,
+    "injected": "2024-01-08: set 20% of fare_amount to NULL",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "null_spike",
+      "summary": "The 2024-01-08 load has a spike in NULL fare_amount values, causing the staging not-null test to fail. Other displayed load dates have no NULL fares.",
+      "evidence": [
+        "dbt_test failed not_null_stg_trips_fare_amount with 15,895 failing rows.",
+        "SQL shows 2024-01-08 has 80,034 staged rows, including 15,895 NULL fare_amount values; comparison dates shown have zero NULL fares."
+      ],
+      "affected_column": "fare_amount",
+      "affected_day": "2024-01-08",
+      "suggested_fix": "Inspect the 2024-01-08 source and ingestion/staging mapping for fare_amount, correct the affected records or mapping, then rerun the pipeline.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(*) FILTER (WHERE fare_amount IS NULL) AS null_fare, COUNT(*) FILTER (WHERE fare_amount IS NOT NULL) AS nonnull_fare FROM stg_trips GROUP BY load_date ORDER BY load_date\"})"
+      ],
+      "cost_usd": 0.0008704000000000001
+    },
+    "status": "ok",
+    "seconds": 12.9,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "null_spike",
+    "day": "2024-01-14",
+    "column": "total_amount",
+    "fraction": 0.01,
+    "injected": "2024-01-14: set 1% of total_amount to NULL",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "null_spike",
+      "summary": "The 2024-01-14 load has 964 NULL total_amount values, causing the not-null dbt test to fail. Other displayed load dates have no NULL total_amount values.",
+      "evidence": [
+        "dbt test failed not_null_stg_trips_total_amount with 964 failing rows.",
+        "SQL comparison showed 964 NULL total_amount values on load_date 2024-01-14, while fare_amount had 0 NULLs there.",
+        "All other displayed load dates had 0 NULL total_amount values."
+      ],
+      "affected_column": "total_amount",
+      "affected_day": "2024-01-14",
+      "suggested_fix": "Inspect the 2024-01-14 source rows producing NULL total_amount and correct or backfill those values before rebuilding and retesting.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(*) FILTER (WHERE total_amount IS NULL) AS null_total, COUNT(*) FILTER (WHERE fare_amount IS NULL) AS null_fare FROM stg_trips GROUP BY load_date ORDER BY load_date\"})"
+      ],
+      "cost_usd": 0.0008647000000000001
+    },
+    "status": "ok",
+    "seconds": 12.8,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "null_spike",
+    "day": "2024-01-22",
+    "column": "PULocationID",
+    "fraction": 0.4,
+    "injected": "2024-01-22: set 40% of PULocationID to NULL",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "null_spike",
+      "summary": "The 2024-01-22 load has a spike of NULL pickup_location_id values, causing the not-null test to fail. Other loaded days have no NULLs in that column.",
+      "evidence": [
+        "dbt_test failed not_null_stg_trips_pickup_location_id with 34,396 failing rows.",
+        "SQL comparison shows 2024-01-22 has 85,650 rows and 34,396 NULL pickup_location_id values; every other listed load_date has zero."
+      ],
+      "affected_column": "pickup_location_id",
+      "affected_day": "2024-01-22",
+      "suggested_fix": "Check the source file or ingest mapping for 2024-01-22 and restore/populate pickup_location_id before rerunning dbt tests.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(*) FILTER (WHERE pickup_location_id IS NULL) AS null_pickup_location FROM stg_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 30\"})"
+      ],
+      "cost_usd": 0.0008509
+    },
+    "status": "ok",
+    "seconds": 13.3,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "null_spike",
+    "day": "2024-01-29",
+    "column": "tpep_dropoff_datetime",
+    "fraction": 0.1,
+    "injected": "2024-01-29: set 10% of tpep_dropoff_datetime to NULL",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "null_spike",
+      "summary": "The 2024-01-29 load contains a spike of NULL drop-off timestamps, causing the not-null test on stg_trips.dropoff_at to fail. Other loaded days shown have no NULL drop-off timestamps.",
+      "evidence": [
+        "dbt_test failed not_null_stg_trips_dropoff_at with 8,376 failing rows.",
+        "stg_trips for load_date 2024-01-29 has 84,547 rows, of which 8,376 (9.91%) have NULL dropoff_at; surrounding dates shown have zero.",
+        "The input file has the expected tpep_dropoff_datetime column, and raw_trips confirms the same 8,376 missing values there."
+      ],
+      "affected_column": "dropoff_at",
+      "affected_day": "2024-01-29",
+      "suggested_fix": "Inspect the source data generation/export for 2024-01-29 and repair or backfill rows with missing tpep_dropoff_datetime; validate the source before rerunning dbt tests.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(*) FILTER (WHERE dropoff_at IS NULL) AS null_dropoffs, ROUND(100.0 * COUNT(*) FILTER (WHERE dropoff_at IS NULL) / COUNT(*), 2) AS pct_null FROM stg_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 30\"})",
+        "inspect_input_file({})",
+        "run_sql({\"query\":\"SELECT COUNT(*) AS rows, COUNT(*) FILTER (WHERE tpep_dropoff_datetime IS NULL) AS raw_null_dropoffs, COUNT(*) FILTER (WHERE tpep_dropoff_datetime IS NOT NULL) AS raw_nonnull FROM raw_trips WHERE load_date = DATE '2024-01-29'\"})"
+      ],
+      "cost_usd": 0.0015246
+    },
+    "status": "ok",
+    "seconds": 16.7,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "duplicates",
+    "day": "2024-01-03",
+    "column": null,
+    "fraction": 0.02,
+    "injected": "2024-01-03: duplicated 2% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "duplicates",
+      "summary": "The 2024-01-03 load contains repeated trip IDs, causing the unique-trip_id test to fail. The neighboring days checked have no duplicate IDs.",
+      "evidence": [
+        "dbt_test log: unique_stg_trips_trip_id failed with 1,616 failing rows; all other 11 tests passed.",
+        "For load_date 2024-01-03, stg_trips has 84,043 rows but only 82,427 distinct trip_ids (1,616 excess).",
+        "2024-01-02 and 2024-01-04 have zero excess rows; the 1,616 excess on Jan 3 are 1,616 duplicate groups, each occurring twice."
+      ],
+      "affected_column": "trip_id",
+      "affected_day": "2024-01-03",
+      "suggested_fix": "Deduplicate the Jan 3 source/load by trip_id (or correct the upstream duplicate generation), then rerun dbt models and tests.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT trip_id) AS unique_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS excess FROM stg_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 15\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT trip_id) AS unique_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS excess FROM stg_trips WHERE load_date IN (DATE '2024-01-03', DATE '2024-01-02', DATE '2024-01-04') GROUP BY load_date ORDER BY load_date;\"})",
+        "run_sql({\"query\":\"SELECT COUNT(*) AS duplicate_groups, SUM(n-1) AS repeated_rows, MAX(n) AS max_copies FROM (SELECT trip_id, COUNT(*) n FROM stg_trips WHERE load_date=DATE '2024-01-03' GROUP BY trip_id HAVING COUNT(*)>1)\"})"
+      ],
+      "cost_usd": 0.0014661000000000001
+    },
+    "status": "ok",
+    "seconds": 18.9,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "duplicates",
+    "day": "2024-01-16",
+    "column": null,
+    "fraction": 0.05,
+    "injected": "2024-01-16: duplicated 5% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "duplicates",
+      "summary": "The 2024-01-16 load contains duplicate trip IDs, causing the unique trip_id test to fail. Neighboring days have no duplicate trip IDs.",
+      "evidence": [
+        "dbt_test reports 4,831 failing rows for unique_stg_trips_trip_id; all other 11 tests passed.",
+        "For load_date 2024-01-16, stg_trips has 97,888 rows but only 93,057 distinct trip_ids (4,831 excess rows).",
+        "Loads for 2024-01-15 and 2024-01-17 have zero excess trip IDs.",
+        "Example trip IDs on 2024-01-16 occur twice."
+      ],
+      "affected_column": "trip_id",
+      "affected_day": "2024-01-16",
+      "suggested_fix": "Deduplicate or correct the 2024-01-16 source/load, and investigate why repeated trip IDs entered that file before rerunning the pipeline.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT trip_id) AS distinct_trip_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS excess FROM stg_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 15\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS row_count, COUNT(DISTINCT trip_id) AS distinct_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS excess FROM stg_trips WHERE load_date IN ('2024-01-16','2024-01-15','2024-01-17') GROUP BY load_date ORDER BY load_date\"})",
+        "run_sql({\"query\":\"SELECT load_date, trip_id, COUNT(*) AS n FROM stg_trips WHERE load_date='2024-01-16' GROUP BY load_date,trip_id HAVING COUNT(*)>1 ORDER BY n DESC LIMIT 10\"})"
+      ],
+      "cost_usd": 0.0014803000000000001
+    },
+    "status": "ok",
+    "seconds": 19.1,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "duplicates",
+    "day": "2024-01-25",
+    "column": null,
+    "fraction": 0.1,
+    "injected": "2024-01-25: duplicated 10% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "duplicates",
+      "summary": "The 2024-01-25 load contains repeated trip records, causing the unique trip_id test to fail. Other nearby loads have no repeated trip_id values in stg_trips.",
+      "evidence": [
+        "dbt_test failed only unique_stg_trips_trip_id, with 11,078 failing rows.",
+        "For load_date 2024-01-25, stg_trips has 121,396 rows but only 110,318 distinct trip_ids (11,078 excess rows).",
+        "Loads from 2024-01-22 through 2024-01-24 and 2024-01-26 through 2024-01-31 show equal row and distinct-trip_id counts."
+      ],
+      "affected_column": "trip_id",
+      "affected_day": "2024-01-25",
+      "suggested_fix": "Deduplicate the 2024-01-25 source records before loading or add a safe trip-level deduplication step, then rerun the pipeline and uniqueness test.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT trip_id) AS distinct_trip_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS extra_rows FROM stg_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 10\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT trip_id) AS unique_ids, COUNT(*)-COUNT(DISTINCT trip_id) AS repeated_trip_rows FROM raw_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 10\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(DISTINCT tpep_pickup_datetime || '|' || tpep_dropoff_datetime || '|' || CAST(fare_amount AS VARCHAR)) AS distinct_sample_key FROM raw_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 10\"})"
+      ],
+      "cost_usd": 0.0014264000000000002
+    },
+    "status": "ok",
+    "seconds": 23.0,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "missing_file",
+    "day": "2024-01-09",
+    "column": null,
+    "fraction": null,
+    "injected": "2024-01-09: deleted data\\landing\\trips_2024-01-09.parquet",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "missing_file",
+      "summary": "The ingest step failed because the landing file for 2024-01-09 is missing.",
+      "evidence": [
+        "Ingest log raises FileNotFoundError for data\\landing\\trips_2024-01-09.parquet.",
+        "Input-file inspection confirms trips_2024-01-09.parquet does not exist in the landing folder."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-09",
+      "suggested_fix": "Deliver or restore the 2024-01-09 Parquet file in the landing folder, then rerun the pipeline.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0003667
+    },
+    "status": "ok",
+    "seconds": 8.6,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "missing_file",
+    "day": "2024-01-19",
+    "column": null,
+    "fraction": null,
+    "injected": "2024-01-19: deleted data\\landing\\trips_2024-01-19.parquet",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "missing_file",
+      "summary": "Ingest stopped because the landing file for 2024-01-19 is missing.",
+      "evidence": [
+        "Ingest log raises FileNotFoundError for data\\landing\\trips_2024-01-19.parquet.",
+        "Input inspection confirms trips_2024-01-19.parquet does not exist in the landing folder."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-19",
+      "suggested_fix": "Restore or deliver the 2024-01-19 Parquet file to the landing folder, then rerun ingest.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.00036520000000000004
+    },
+    "status": "ok",
+    "seconds": 8.0,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "missing_file",
+    "day": "2024-01-30",
+    "column": null,
+    "fraction": null,
+    "injected": "2024-01-30: deleted data\\landing\\trips_2024-01-30.parquet",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "missing_file",
+      "summary": "The ingest step failed because the expected landing file for 2024-01-30 is absent.",
+      "evidence": [
+        "Ingest log reports FileNotFoundError for data\\landing\\trips_2024-01-30.parquet.",
+        "Landing-folder inspection confirms trips_2024-01-30.parquet does not exist."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-30",
+      "suggested_fix": "Restore or deliver the 2024-01-30 parquet file to the landing folder, then rerun the pipeline.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.00036470000000000003
+    },
+    "status": "ok",
+    "seconds": 7.5,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "type_change",
+    "day": "2024-01-07",
+    "column": "fare_amount",
+    "fraction": null,
+    "injected": "2024-01-07: turned fare_amount into text like \"$12.5\"",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "type_change",
+      "summary": "Ingest failed while converting fare_amount to DOUBLE because the input contains currency-formatted text ($10.7).",
+      "evidence": [
+        "Ingest log reports: Could not convert string '$10.7' to DOUBLE.",
+        "Input file shows fare_amount has type VARCHAR, unlike a numeric fare column expected by ingestion.",
+        "The file exists and contains 67,543 rows."
+      ],
+      "affected_column": "fare_amount",
+      "affected_day": "2024-01-07",
+      "suggested_fix": "Normalize fare_amount by stripping currency symbols before casting, or correct the upstream export to provide numeric values; validate the schema and values before loading.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0003841
+    },
+    "status": "ok",
+    "seconds": 7.5,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "type_change",
+    "day": "2024-01-21",
+    "column": "trip_distance",
+    "fraction": null,
+    "injected": "2024-01-21: turned trip_distance into text like \"$12.5\"",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "type_change",
+      "summary": "Ingest failed because trip_distance is now text and contains a currency-formatted value that DuckDB cannot convert to DOUBLE.",
+      "evidence": [
+        "Ingest log reports: could not convert string '$0.98' to DOUBLE.",
+        "Input file has 84,502 rows and declares trip_distance as VARCHAR; the pipeline expects a numeric value during ingest."
+      ],
+      "affected_column": "trip_distance",
+      "affected_day": "2024-01-21",
+      "suggested_fix": "Check the source mapping for trip_distance and correct the malformed/currency-formatted values, or explicitly normalize and validate the field before casting it to DOUBLE.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0004213
+    },
+    "status": "ok",
+    "seconds": 9.6,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "type_change",
+    "day": "2024-01-28",
+    "column": "tip_amount",
+    "fraction": null,
+    "injected": "2024-01-28: turned tip_amount into text like \"$12.5\"",
+    "pipeline_failed_at": "ingest",
+    "diagnosis": {
+      "root_cause": "type_change",
+      "summary": "Ingest failed converting the tip_amount value '$0.0' to DOUBLE. The input still has the expected tip_amount column, but it is typed as VARCHAR rather than a numeric type.",
+      "evidence": [
+        "Ingest log reports: Conversion Error: Could not convert string '$0.0' to DOUBLE.",
+        "Input file inspection shows tip_amount (VARCHAR); fare_amount and total_amount are DOUBLE.",
+        "The input file is present and has 92,837 rows."
+      ],
+      "affected_column": "tip_amount",
+      "affected_day": "2024-01-28",
+      "suggested_fix": "Normalize tip_amount by stripping currency symbols and parsing it as a numeric value before loading; reject or quarantine values that cannot be parsed.",
+      "confidence": "high",
+      "failed_step": "ingest",
+      "tool_calls": [
+        "read_log({\"step\":\"ingest\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0003926
+    },
+    "status": "ok",
+    "seconds": 8.3,
+    "root_cause_correct": true,
+    "column_correct": true,
+    "day_correct": true
+  },
+  {
+    "failure": "row_count_drop",
+    "day": "2024-01-11",
+    "column": null,
+    "fraction": 0.02,
+    "injected": "2024-01-11: kept only 2% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "row_count_drop",
+      "summary": "The 2024-01-11 load contains only 2,161 trips, far below the normal daily volume and the 40,000-trip minimum. The daily trip-count test failed because this day\u2019s data is severely incomplete.",
+      "evidence": [
+        "dbt_test log shows only assert_daily_trip_count_not_too_low failed; all other 11 tests passed.",
+        "raw_trips contains 2,161 rows for load_date 2024-01-11 versus 95,000 on 2024-01-10 and 103,655 on 2024-01-12.",
+        "stg_trips has 2,161 rows for load_date 2024-01-11, all with pickup date 2024-01-11."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-11",
+      "suggested_fix": "Check the source file and ingest for 2024-01-11, restore/reload the complete day\u2019s data, then rerun dbt_run and dbt_test.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT pickup_date, trip_count FROM daily_trips ORDER BY pickup_date DESC LIMIT 10\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows FROM raw_trips GROUP BY load_date ORDER BY load_date\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows, COUNT(*) FILTER (WHERE CAST(pickup_at AS DATE)=DATE '2024-01-11') AS trips_for_day FROM stg_trips WHERE load_date IN (DATE '2024-01-10', DATE '2024-01-11', DATE '2024-01-12') GROUP BY load_date ORDER BY load_date\"})"
+      ],
+      "cost_usd": 0.0014122000000000002
+    },
+    "status": "ok",
+    "seconds": 19.6,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "row_count_drop",
+    "day": "2024-01-24",
+    "column": null,
+    "fraction": 0.05,
+    "injected": "2024-01-24: kept only 5% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "row_count_drop",
+      "summary": "The 2024-01-24 input contains only 5,174 trips, far below the 40,000-trip minimum and typical daily counts. Other days around it have roughly 75,000\u2013110,000 trips, so this is a sharp day-specific row-count drop.",
+      "evidence": [
+        "dbt_test failed only assert_daily_trip_count_not_too_low; all other 11 tests passed.",
+        "daily_trips shows 5,174 trips for 2024-01-24; adjacent days show 99,891 (Jan 23) and 110,318 (Jan 25).",
+        "raw_trips has 5,174 rows for load_date 2024-01-24, and the input parquet also contains 5,174 rows."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-24",
+      "suggested_fix": "Check the upstream extract or delivery for 2024-01-24 and reload a complete day's file before rerunning dbt.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "get_dbt_results({\"kind\":\"test\"})",
+        "run_sql({\"query\":\"SELECT pickup_date, trip_count FROM daily_trips ORDER BY pickup_date\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows_loaded FROM raw_trips GROUP BY load_date ORDER BY load_date\"})",
+        "inspect_input_file({})"
+      ],
+      "cost_usd": 0.0009351000000000001
+    },
+    "status": "ok",
+    "seconds": 12.6,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  },
+  {
+    "failure": "row_count_drop",
+    "day": "2024-01-31",
+    "column": null,
+    "fraction": 0.1,
+    "injected": "2024-01-31: kept only 10% of the rows",
+    "pipeline_failed_at": "dbt_test",
+    "diagnosis": {
+      "root_cause": "row_count_drop",
+      "summary": "The Jan 31 load contains far fewer trips than comparable days, causing the daily minimum-trip-count test to fail.",
+      "evidence": [
+        "dbt_test log shows assert_daily_trip_count_not_too_low failed; the other 11 tests passed.",
+        "daily_trips reports 10,210 trips for 2024-01-31, versus 101,233 on Jan 30 and 84,547 on Jan 29.",
+        "raw_trips has 10,210 rows for load_date 2024-01-31, versus 101,233 and 84,547 on the two prior days."
+      ],
+      "affected_column": null,
+      "affected_day": "2024-01-31",
+      "suggested_fix": "Check the Jan 31 source file and ingestion filters/completeness, then reload the full day's data and rerun the models and tests.",
+      "confidence": "high",
+      "failed_step": "dbt_test",
+      "tool_calls": [
+        "read_log({\"step\":\"dbt_test\"})",
+        "run_sql({\"query\":\"SELECT pickup_date, trip_count FROM daily_trips ORDER BY pickup_date DESC LIMIT 10\"})",
+        "run_sql({\"query\":\"SELECT load_date, COUNT(*) AS rows FROM raw_trips GROUP BY load_date ORDER BY load_date DESC LIMIT 10\"})"
+      ],
+      "cost_usd": 0.0008375
+    },
+    "status": "ok",
+    "seconds": 12.5,
+    "root_cause_correct": true,
+    "column_correct": null,
+    "day_correct": true
+  }
+]
