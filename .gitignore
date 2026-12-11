@@ -5,3 +5,4 @@ __pycache__/
 .user.yml
 logs/
 target/
+runs/
