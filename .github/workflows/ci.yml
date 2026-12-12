@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Lint with ruff
+        run: |
+          pip install ruff==0.17.7
+          ruff check src
+
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Cache the raw taxi data
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: tlc-yellow-2024-01
+      - name: Download the data and split it into daily files
+        run: python src/prepare_data.py
+      - name: Load two days
+        run: |
+          python src/ingest.py 2024-01-15
+          python src/ingest.py 2024-01-16
+      - name: Run the pipeline (ingest, dbt run, dbt test)
+        run: python src/run_pipeline.py 2024-01-17
+      - name: Save the logs if something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pipeline-logs
+          path: runs/
