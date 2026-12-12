@@ -1,5 +1,7 @@
 # Self-Diagnosing Data Pipeline
 
+[![CI](https://github.com/Prathiyusha/Self-Diagnosing-Data-Pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Prathiyusha/Self-Diagnosing-Data-Pipeline/actions/workflows/ci.yml)
+
 A small daily data pipeline for NYC taxi trips (Python, DuckDB, dbt) plus an AI agent that explains why a run failed. When a step breaks, the agent reads the logs, queries the warehouse with read-only SQL, inspects the input file, and writes a short root-cause report.
 
 I tested it by injecting 20 known failures into the pipeline. The agent named the correct root cause in all 20, at under a tenth of a cent per diagnosis.
